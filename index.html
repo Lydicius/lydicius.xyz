@@ -11,176 +11,249 @@
 <meta property="og:title" content="Lydicius — Security Researcher">
 <meta property="og:description" content="Independent security researcher. Web3 protocols and web applications. Proof-of-concept first, coordinated disclosure always.">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#0d1014">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1014'/%3E%3Cpath d='M22 14v36h22' fill='none' stroke='%237ee0a1' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#140b2e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 10' shape-rendering='crispEdges'%3E%3Cpath fill='%235dff8f' d='M2 0h1v1H2zM8 0h1v1H8zM3 1h1v1H3zM7 1h1v1H7zM3 2h5v1H3zM2 3h7v1H2zM1 4h9v1H1zM2 5h7v1H2zM0 6h11v1H0zM2 7h7v1H2zM3 8h5v1H3zM4 9h3v1H4z'/%3E%3C/svg%3E">
 <style>
   :root {
-    --bg: #0d1014;
-    --surface: #141920;
-    --line: #232a34;
-    --text: #e7ebf0;
-    --muted: #98a3b1;
-    --accent: #7ee0a1;
-    --accent-ink: #0d1014;
+    --bg: #140b2e;
+    --panel: #1f1247;
+    --panel-2: #2a1a5e;
+    --line: #4a35a0;
+    --text: #f6f2ff;
+    --muted: #bdb0ea;
+    --pink: #ff4fa3;
+    --cyan: #3de0ff;
+    --yellow: #ffd23f;
+    --green: #5dff8f;
+    --orange: #ff8a3d;
+    --ink: #140b2e;
     --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
-  }
-  @media (prefers-color-scheme: light) {
-    :root {
-      --bg: #fafaf7;
-      --surface: #ffffff;
-      --line: #e3e3dc;
-      --text: #15181c;
-      --muted: #5b6470;
-      --accent: #0f7a43;
-      --accent-ink: #ffffff;
-    }
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, "Courier New", monospace;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
   body {
     margin: 0;
-    background: var(--bg);
     color: var(--text);
-    font: 17px/1.65 var(--sans);
+    font: 17px/1.6 var(--sans);
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(255,79,163,.22), transparent 38%),
+      radial-gradient(circle at 88% 4%, rgba(61,224,255,.20), transparent 36%),
+      radial-gradient(circle at 50% 100%, rgba(255,210,63,.10), transparent 45%),
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: auto, auto, auto, 32px 32px, 32px 32px;
+    background-attachment: fixed;
   }
-  a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 3px; }
-  a:hover { color: var(--accent); }
-  a:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 22px; }
+  .px { font-family: var(--mono); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
 
-  header.top {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 28px 0;
-    font: 14px/1 var(--mono);
+  /* HUD */
+  header.hud {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px;
+    margin-top: 18px; padding: 12px 16px;
+    background: var(--panel); border: 3px solid var(--line); box-shadow: 5px 5px 0 #0a0519;
+    font-size: 13px;
   }
-  .brand { text-decoration: none; font-weight: 600; letter-spacing: .02em; }
-  .brand span { color: var(--accent); }
-  nav { display: flex; gap: 22px; }
+  .brand { text-decoration: none; color: var(--yellow); }
+  .brand b { color: var(--pink); }
+  nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
   nav a { text-decoration: none; color: var(--muted); }
-  nav a:hover { color: var(--accent); }
+  nav a:hover { color: var(--cyan); }
+  .status { color: var(--green); }
+  .status i { display: inline-block; width: 9px; height: 9px; background: var(--green); margin-right: 8px; animation: blink 1.2s steps(2) infinite; }
 
-  .hero { padding: 72px 0 64px; }
-  .eyebrow { font: 13px/1 var(--mono); color: var(--accent); letter-spacing: .08em; text-transform: uppercase; margin: 0 0 22px; }
-  h1 { font-size: clamp(40px, 8vw, 68px); line-height: 1.02; letter-spacing: -.03em; margin: 0 0 24px; text-wrap: balance; }
-  .lede { font-size: clamp(18px, 2.6vw, 21px); color: var(--muted); max-width: 36em; margin: 0 0 34px; text-wrap: pretty; }
-  .lede strong { color: var(--text); font-weight: 600; }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-  .btn {
-    display: inline-block; padding: 11px 18px; border-radius: 8px;
-    font: 600 14px/1.2 var(--mono); text-decoration: none;
-    border: 1px solid var(--line); background: var(--surface);
+  /* Hero */
+  .hero { display: grid; grid-template-columns: 200px 1fr; gap: 34px; align-items: center; padding: 60px 0 56px; }
+  .avatar {
+    aspect-ratio: 1; padding: 26px;
+    background: linear-gradient(135deg, #2f1c6b, #1a0f3d);
+    border: 4px solid var(--cyan); box-shadow: 7px 7px 0 var(--pink);
+    display: grid; place-items: center;
   }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-  .btn.primary:hover { color: var(--accent-ink); filter: brightness(1.08); }
+  .avatar svg { width: 100%; height: auto; animation: bob 1.6s steps(2) infinite; }
+  .tag { display: inline-block; padding: 5px 10px; background: var(--yellow); color: var(--ink); font-size: 12px; margin: 0 0 16px; }
+  h1 {
+    margin: 0 0 14px; line-height: .95;
+    font-family: var(--mono); font-weight: 900; text-transform: uppercase; letter-spacing: .02em;
+    font-size: clamp(44px, 10vw, 84px);
+    color: var(--yellow);
+    text-shadow: 4px 4px 0 var(--pink), 8px 8px 0 #3b1f8f;
+  }
+  .class { font-size: 13px; color: var(--cyan); margin: 0 0 18px; }
+  .class span { color: var(--green); }
+  .lede { color: var(--muted); font-size: 18px; max-width: 34em; margin: 0 0 26px; text-wrap: pretty; }
+  .lede strong { color: var(--text); }
+  .actions { display: flex; flex-wrap: wrap; gap: 16px; }
+  .btn {
+    display: inline-block; padding: 13px 18px; text-decoration: none; font-size: 13px;
+    border: 3px solid var(--ink); background: var(--cyan); color: var(--ink);
+    box-shadow: 5px 5px 0 #0a0519; transition: transform .08s, box-shadow .08s;
+  }
+  .btn.start { background: var(--pink); color: #fff; }
+  .btn:hover { transform: translate(2px, 2px); box-shadow: 3px 3px 0 #0a0519; }
+  .btn:active { transform: translate(5px, 5px); box-shadow: 0 0 0 #0a0519; }
 
-  section { padding: 52px 0; border-top: 1px solid var(--line); }
-  h2 { font: 13px/1 var(--mono); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin: 0 0 28px; }
-  h2::before { content: "// "; color: var(--accent); }
-  h3 { font-size: 18px; margin: 0 0 6px; letter-spacing: -.01em; }
+  /* Sections */
+  section { padding: 44px 0; }
+  h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 26px; font-size: 20px; }
+  h2::before { content: ""; width: 16px; height: 16px; background: var(--c, var(--pink)); box-shadow: 4px 4px 0 #0a0519; flex: none; }
+  h2::after { content: ""; flex: 1; height: 3px; background: repeating-linear-gradient(90deg, var(--line) 0 10px, transparent 10px 18px); }
+  h3 { margin: 0 0 8px; font-size: 15px; }
   p { margin: 0 0 14px; }
-  .muted { color: var(--muted); }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
-  .card p { color: var(--muted); font-size: 15.5px; margin: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 22px; }
+  .card { background: var(--panel); border: 3px solid var(--c); box-shadow: 6px 6px 0 var(--c); padding: 20px; }
+  .card h3 { color: var(--c); }
+  .card p { color: var(--muted); font-size: 15.5px; margin: 0 0 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chips span { font: 700 11.5px/1 var(--mono); padding: 6px 8px; background: var(--panel-2); border: 2px solid var(--line); color: var(--text); }
 
-  ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
-  ol.steps li { counter-increment: s; display: grid; grid-template-columns: 44px 1fr; padding: 16px 0; border-bottom: 1px solid var(--line); }
-  ol.steps li:last-child { border-bottom: 0; padding-bottom: 0; }
-  ol.steps li:first-child { padding-top: 0; }
-  ol.steps li::before { content: "0" counter(s); font: 14px/1.9 var(--mono); color: var(--accent); }
-  ol.steps p { color: var(--muted); margin: 0; font-size: 15.5px; }
+  ol.quests { list-style: none; margin: 0; padding: 0; counter-reset: q; display: grid; gap: 14px; }
+  ol.quests li {
+    counter-increment: q; display: grid; grid-template-columns: 54px 1fr; gap: 16px; align-items: start;
+    background: var(--panel); border: 3px solid var(--line); padding: 16px;
+  }
+  ol.quests li::before {
+    content: counter(q); display: grid; place-items: center; height: 54px;
+    font: 900 24px/1 var(--mono); color: var(--ink); background: var(--c); box-shadow: 4px 4px 0 #0a0519;
+  }
+  ol.quests h3 { color: var(--c); }
+  ol.quests p { color: var(--muted); margin: 0; font-size: 15.5px; }
 
-  .note { background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; padding: 20px; color: var(--muted); font-size: 15.5px; }
-  .note strong { color: var(--text); }
+  .loot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+  .slot {
+    aspect-ratio: 5/4; display: grid; place-items: center; align-content: center; gap: 8px; text-align: center;
+    background: repeating-linear-gradient(45deg, var(--panel) 0 12px, var(--panel-2) 12px 24px);
+    border: 3px dashed var(--line); color: var(--muted); font-size: 11.5px; padding: 8px;
+  }
+  .slot b { font: 900 34px/1 var(--mono); color: var(--yellow); }
+  .hint { color: var(--muted); font-size: 15.5px; margin-top: 16px; }
+  .hint b { color: var(--yellow); }
 
-  ul.links { list-style: none; margin: 0; padding: 0; }
-  ul.links li { display: flex; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--line); }
-  ul.links li:last-child { border-bottom: 0; }
-  ul.links .k { font: 14px/1.9 var(--mono); color: var(--muted); }
+  ul.menu { list-style: none; margin: 0; padding: 0; background: var(--panel); border: 3px solid var(--line); box-shadow: 6px 6px 0 #0a0519; }
+  ul.menu a { display: flex; justify-content: space-between; gap: 16px; padding: 15px 18px 15px 44px; text-decoration: none; position: relative; border-bottom: 2px dashed var(--line); }
+  ul.menu li:last-child a { border-bottom: 0; }
+  ul.menu a::before { content: "▶"; position: absolute; left: 18px; color: var(--yellow); opacity: 0; }
+  ul.menu a:hover, ul.menu a:focus-visible { background: var(--panel-2); }
+  ul.menu a:hover::before, ul.menu a:focus-visible::before { opacity: 1; animation: blink .7s steps(2) infinite; }
+  ul.menu .k { font-size: 13px; color: var(--c); }
+  ul.menu .v { color: var(--text); overflow-wrap: anywhere; text-align: right; }
 
-  footer { border-top: 1px solid var(--line); padding: 28px 0 48px; font: 13px/1.6 var(--mono); color: var(--muted); }
+  footer { padding: 30px 0 54px; text-align: center; font-size: 12px; color: var(--muted); }
+  footer b { color: var(--pink); }
 
-  @media (max-width: 520px) {
-    nav { gap: 14px; }
-    .hero { padding: 44px 0 48px; }
-    section { padding: 40px 0; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes bob { 50% { transform: translateY(-6px); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+
+  @media (max-width: 640px) {
+    .hero { grid-template-columns: 1fr; gap: 28px; padding: 40px 0; }
+    .avatar { width: 150px; padding: 20px; }
+    .status { display: none; }
+    .loot { grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .slot b { font-size: 26px; }
+    ul.menu a { flex-direction: column; gap: 2px; }
+    ul.menu .v { text-align: left; }
   }
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <header class="top">
-    <a class="brand" href="/">lydicius<span>.xyz</span></a>
+  <header class="hud px">
+    <a class="brand" href="/">lydicius<b>.xyz</b></a>
     <nav aria-label="Sections">
-      <a href="#focus">focus</a>
-      <a href="#method">method</a>
-      <a href="#contact">contact</a>
+      <a href="#skills">Skills</a>
+      <a href="#rules">Rules</a>
+      <a href="#loot">Loot</a>
+      <a href="#coop">Co-op</a>
     </nav>
+    <span class="status"><i></i>Hunting</span>
   </header>
 
   <main>
     <div class="hero">
-      <p class="eyebrow">Independent security researcher</p>
-      <h1>Lydicius</h1>
-      <p class="lede">I find vulnerabilities in <strong>Web3 protocols</strong> and <strong>web applications</strong>, prove their impact with a working proof of concept, and report them privately to the people who can fix them.</p>
-      <div class="actions">
-        <a class="btn primary" href="#contact">Get in touch</a>
-        <a class="btn" href="https://hackenproof.com/hackers/Lydicius" rel="noopener">HackenProof profile</a>
+      <div class="avatar" aria-hidden="true">
+        <svg viewBox="0 0 11 10" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#ffd23f" d="M2 0h1v1H2zM8 0h1v1H8zM3 1h1v1H3zM7 1h1v1H7z"/>
+          <path fill="#3de0ff" d="M3 2h5v1H3z"/>
+          <path fill="#5dff8f" d="M2 3h7v1H2zM1 4h9v1H1zM2 5h7v1H2zM1 6h9v1H1zM2 7h7v1H2zM3 8h5v1H3zM4 9h3v1H4z"/>
+          <path fill="#ff4fa3" d="M3 4h1v1H3zM7 4h1v1H7zM5 5h1v1H5zM3 6h1v1H3zM7 6h1v1H7zM5 8h1v1H5z"/>
+          <path fill="#ff8a3d" d="M0 3h1v1H0zM10 3h1v1h-1zM0 6h1v1H0zM10 6h1v1h-1zM1 8h1v1H1zM9 8h1v1H9zM0 9h1v1H0zM10 9h1v1h-1z"/>
+          <path fill="#140b2e" d="M4 2h1v1H4zM6 2h1v1H6z"/>
+        </svg>
+      </div>
+      <div>
+        <p class="tag px">Player 1</p>
+        <h1>Lydicius</h1>
+        <p class="class px">Class: <span>Bug Hunter</span> &nbsp;/&nbsp; Alignment: <span>Lawful Good</span></p>
+        <p class="lede">Independent security researcher. I find vulnerabilities in <strong>Web3 protocols</strong> and <strong>web applications</strong>, prove their impact with a working proof of concept, and report them privately to the people who can fix them.</p>
+        <div class="actions">
+          <a class="btn start px" href="#coop">▶ Start co-op</a>
+          <a class="btn px" href="https://hackenproof.com/hackers/Lydicius" rel="noopener">HackenProof profile</a>
+        </div>
       </div>
     </div>
 
-    <section id="focus">
-      <h2>Focus</h2>
+    <section id="skills">
+      <h2 class="px" style="--c:var(--cyan)">Skill tree</h2>
       <div class="grid">
-        <div class="card">
-          <h3>Smart contracts</h3>
-          <p>EVM, Solana and Move. Lending, staking, AMM and perpetual DEXs, bridges, account abstraction.</p>
+        <div class="card" style="--c:var(--cyan)">
+          <h3 class="px">Smart contracts</h3>
+          <p>Protocol logic where a small mistake moves real money.</p>
+          <div class="chips"><span>EVM</span><span>Solana</span><span>Move</span><span>Lending</span><span>Staking</span><span>AMM / Perp DEX</span><span>Bridges</span><span>Account abstraction</span></div>
         </div>
-        <div class="card">
-          <h3>Web apps &amp; APIs</h3>
-          <p>Access control and IDOR, authentication and OAuth flows, account takeover chains, SSRF, XSS, business logic.</p>
+        <div class="card" style="--c:var(--pink)">
+          <h3 class="px">Web apps &amp; APIs</h3>
+          <p>Who is allowed to do what, and how to prove they are not.</p>
+          <div class="chips"><span>Access control</span><span>IDOR</span><span>Auth &amp; OAuth</span><span>Account takeover</span><span>SSRF</span><span>XSS</span><span>Business logic</span></div>
         </div>
-        <div class="card">
-          <h3>Open-source software</h3>
-          <p>Source review of self-hosted products and plugins, reproduced in an isolated lab before anything is reported.</p>
+        <div class="card" style="--c:var(--yellow)">
+          <h3 class="px">Open-source software</h3>
+          <p>Read the source, rebuild it in a lab, break it there first.</p>
+          <div class="chips"><span>Source review</span><span>Self-hosted</span><span>Plugins</span><span>Isolated lab</span></div>
         </div>
       </div>
     </section>
 
-    <section id="method">
-      <h2>How I work</h2>
-      <ol class="steps">
-        <li><div><h3>Proof before report</h3><p>Every report ships with a runnable proof of concept and demonstrated impact. No scanner output, no theoretical findings.</p></div></li>
-        <li><div><h3>Inside the rules</h3><p>I read the program policy first, test only against my own accounts and data, and respect scope and rate limits.</p></div></li>
-        <li><div><h3>Realistic attacker</h3><p>A bug counts only when a plausible attacker can use it to harm someone. Severity is claimed for what the PoC proves, nothing more.</p></div></li>
-        <li><div><h3>Coordinated disclosure</h3><p>Details stay private until the fix is released and the vendor agrees to publication.</p></div></li>
+    <section id="rules">
+      <h2 class="px" style="--c:var(--green)">Rules of the game</h2>
+      <ol class="quests">
+        <li style="--c:var(--green)"><div><h3 class="px">Proof before report</h3><p>Every report ships with a runnable proof of concept and demonstrated impact. No scanner output, no theoretical findings.</p></div></li>
+        <li style="--c:var(--cyan)"><div><h3 class="px">Stay inside the map</h3><p>I read the program policy first, test only against my own accounts and data, and respect scope and rate limits.</p></div></li>
+        <li style="--c:var(--orange)"><div><h3 class="px">Realistic attacker</h3><p>A bug counts only when a plausible attacker can use it to harm someone. Severity is claimed for what the PoC proves, nothing more.</p></div></li>
+        <li style="--c:var(--pink)"><div><h3 class="px">Coordinated disclosure</h3><p>Details stay private until the fix is released and the vendor agrees to publication.</p></div></li>
       </ol>
     </section>
 
-    <section id="work">
-      <h2>Disclosures</h2>
+    <section id="loot">
+      <h2 class="px" style="--c:var(--yellow)">Trophy room</h2>
       <p>Reports of mine have been confirmed and rewarded by bug bounty programs across SaaS products, DeFi protocols and open-source projects.</p>
-      <div class="note">
-        <strong>Nothing is listed here yet, on purpose.</strong> A finding appears on this page only after its fix is publicly released and the vendor's policy allows disclosure.
+      <div class="loot" aria-hidden="true">
+        <div class="slot px"><b>?</b>Locked</div>
+        <div class="slot px"><b>?</b>Locked</div>
+        <div class="slot px"><b>?</b>Locked</div>
       </div>
+      <p class="hint"><b>Locked on purpose.</b> A trophy unlocks here only after its fix is publicly released and the vendor's policy allows disclosure.</p>
     </section>
 
-    <section id="contact">
-      <h2>Contact</h2>
-      <p class="muted">Running a bug bounty or a private program, or want something reviewed? Reach me here.</p>
-      <ul class="links">
-        <li><span class="k">X</span><a href="https://x.com/Lydicius" rel="noopener">@Lydicius</a></li>
-        <li><span class="k">Telegram</span><a href="https://t.me/Lydicius" rel="noopener">@Lydicius</a></li>
-        <li><span class="k">GitHub</span><a href="https://github.com/Lydicius" rel="noopener">github.com/Lydicius</a></li>
-        <li><span class="k">HackenProof</span><a href="https://hackenproof.com/hackers/Lydicius" rel="noopener">hackenproof.com/hackers/Lydicius</a></li>
+    <section id="coop">
+      <h2 class="px" style="--c:var(--pink)">Co-op mode</h2>
+      <p style="color:var(--muted)">Running a bug bounty or a private program, or want something reviewed? Pick a channel.</p>
+      <ul class="menu">
+        <li><a href="https://x.com/Lydicius" rel="noopener" style="--c:var(--cyan)"><span class="k px">X</span><span class="v">@Lydicius</span></a></li>
+        <li><a href="https://t.me/Lydicius" rel="noopener" style="--c:var(--green)"><span class="k px">Telegram</span><span class="v">@Lydicius</span></a></li>
+        <li><a href="https://github.com/Lydicius" rel="noopener" style="--c:var(--yellow)"><span class="k px">GitHub</span><span class="v">github.com/Lydicius</span></a></li>
+        <li><a href="https://hackenproof.com/hackers/Lydicius" rel="noopener" style="--c:var(--pink)"><span class="k px">HackenProof</span><span class="v">hackenproof.com/hackers/Lydicius</span></a></li>
       </ul>
     </section>
   </main>
 
-  <footer>&copy; 2026 Lydicius</footer>
+  <footer class="px">&copy; 2026 Lydicius &nbsp;<b>♥</b>&nbsp; No bugs were harmed. They were reported.</footer>
 
 </div>
 </body>
